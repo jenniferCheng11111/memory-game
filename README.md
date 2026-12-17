@@ -1,6 +1,6 @@
-# Memory Game
+# Memory Game (2024)
 
-A card-flipping memory game(2024) (also called *Concentration* or *Pairs*): turn over two cards at a time and find all 8 matching letters before you run out of time or clicks. Vintage poster letters on cream cards, on a black pixel-art background.
+A card-flipping memory game (also called *Concentration* or *Pairs*): turn over two cards at a time and find all 8 matching letters before you run out of time or clicks. Vintage poster letters on cream cards, on a black pixel-art background.
 
 **▶ Play it: https://jennifercheng11111.github.io/memory-game/**
 
