@@ -2,8 +2,7 @@ const { defineConfig } = require("cypress");
 
 module.exports = defineConfig({
   e2e: {
-    setupNodeEvents(on, config) {
-      // implement node event listeners here
-    },
+    // Start the game with `npm run dev` first; the tests open this address.
+    baseUrl: "http://localhost:5174",
   },
 });
