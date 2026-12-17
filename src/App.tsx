@@ -1,48 +1,32 @@
-import React, { useState } from 'react';
-import Board from './components/Board';
-import './index.css';
+import { useState } from 'react';
+import Board, { type Result } from './components/Board';
 
 const App = () => {
-  const [gameStatus, setGameStatus] = useState('');
-  const [timeTaken, setTimeTaken] = useState(0);
-  const [clicks, setClicks] = useState(0);
+  const [result, setResult] = useState<Result | null>(null);
+  const [round, setRound] = useState(0); // a new number starts a fresh board
 
-  const handleGameEnd = (status, time, clicks) => {
-    setTimeTaken(time);
-    setClicks(clicks);
-    setGameStatus(status);
+  const playAgain = () => {
+    setResult(null);
+    setRound((r) => r + 1);
   };
-
-  const renderGameStatus = () => {
-    if (gameStatus === 'success') {
-      return <h2>Success!</h2>;
-    } else if (gameStatus === 'failed') {
-      return <h2>Failed</h2>;
-    }
-    return null;
-  };
-
-  const renderResults = () => (
-    <div>
-      <h2>Game Over</h2>
-      <p>Time Taken: {timeTaken}s</p>
-      <p>Clicks: {clicks}</p>
-    </div>
-  );
 
   return (
-    <div>
-      <h1>Memory Game</h1>
-      {gameStatus === '' && (
-        <Board setGameStatus={setGameStatus} handleGameEnd={handleGameEnd} />
+    <main className="app">
+      <h1 className="title">Memory Game</h1>
+      {result === null ? (
+        <Board key={round} onEnd={setResult} />
+      ) : (
+        <section className="results">
+          <h2 className={result.status}>{result.status === 'success' ? 'You Win!' : 'Game Over'}</h2>
+          {result.reason && <h3>{result.reason === 'time' ? "Time's up!" : 'Out of clicks!'}</h3>}
+          <p>Time Taken: {result.time}s</p>
+          <p>Clicks: {result.clicks}</p>
+          <button type="button" className="play-again" onClick={playAgain}>
+            Play again
+          </button>
+        </section>
       )}
-      {gameStatus !== '' && (
-        <>
-          {renderGameStatus()}
-          {renderResults()}
-        </>
-      )}
-    </div>
+    </main>
   );
 };
 

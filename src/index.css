@@ -1,52 +1,249 @@
-body {
-  font-family: sans-serif;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  height: 100vh;
-  margin: 0;
-  background-color: #f0f0f0;
-  text-align: center;
+/* Memory Game — black "GAME ON!" pixel background, vintage memory cards,
+   and a different retro poster letter on every card. */
+
+:root {
+  --cream: #f4ead0;
+  --cream-dark: #d9cba6;
+  --night: #0d0b0e;
+  --pink: #ff4fa3;
+  --yellow: #ffd23f;
+  --teal: #19c49e;
+  --card: min(19vw, 118px);
 }
 
-h1, h2, p {
-  margin: 10px 0;
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: 'Silkscreen', monospace;
+  color: #f4efe2;
+  text-align: center;
+  background: var(--night) url('./assets/pixel-bg.svg') repeat;
+  background-size: 480px;
 }
+
+.app {
+  padding: 2rem 1rem;
+}
+
+/* ---------- title + HUD ---------- */
+
+.title {
+  margin: 0 0 1rem;
+  font-size: clamp(2rem, 8vw, 3.6rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #fff;
+  text-shadow: 4px 4px 0 var(--pink), 8px 8px 0 #000;
+}
+
+.hud {
+  display: flex;
+  justify-content: center;
+  gap: 0.8rem;
+  margin-bottom: 1.2rem;
+}
+.hud-box {
+  margin: 0;
+  padding: 0.45em 0.9em;
+  background: var(--night);
+  border: 3px solid var(--teal);
+  box-shadow: 4px 4px 0 var(--yellow);
+  font-size: 0.95rem;
+}
+.hud-box strong { color: var(--yellow); }
+
+/* ---------- board + flipping cards ---------- */
 
 .board {
   display: grid;
-  grid-template-columns: repeat(4, 100px); /* 4åˆ—å¸ƒå±€ */
-  grid-gap: 10px;
-  max-width: 420px;
-  margin: 0 auto;
+  grid-template-columns: repeat(4, var(--card));
+  gap: 12px;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(13, 11, 14, 0.82);
+  border: 3px solid var(--pink);
+  box-shadow: 6px 6px 0 var(--blue, #3d7bff);
 }
 
 .card {
-  width: 100px;
-  height: 100px;
-  background: #fff;
-  border: 1px solid #999;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-size: 24px;
+  width: var(--card);
+  height: var(--card);
+  padding: 0;
+  border: 0;
+  background: none;
   cursor: pointer;
-  transition: transform 0.3s;
+  perspective: 700px;
+}
+.card:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+
+.card-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.card.flipped .card-inner { transform: rotateY(180deg); }
+.card:not(.flipped):hover .card-inner { transform: translateY(-3px) rotate(-1deg); }
+
+/* both sides: cream card stock with a coloured square inside, like the vintage set */
+.card-face {
+  position: absolute;
+  inset: 0;
+  display: block;
+  padding: 7%;
+  border-radius: 7px;
+  background: var(--cream);
+  box-shadow: inset 0 0 0 1px var(--cream-dark), 0 4px 0 rgba(0, 0, 0, 0.45);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.card-front { transform: rotateY(180deg); } /* starts turned away; flipping brings it round */
+
+.card.matched .card-face {
+  box-shadow: inset 0 0 0 1px var(--cream-dark), 0 0 0 3px var(--yellow), 0 0 18px var(--yellow);
 }
 
-.card.flipped {
-  background: #4caf50;
-  color: #fff;
-  transform: rotateY(180deg);
+.tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 2px;
 }
 
-form {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+/* back: pixel heart on night blue */
+.tile-back {
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, 0.12) 1.5px, transparent 2px) 0 0 / 10px 10px,
+    #1d1a33;
+}
+.pixel-heart { width: 46%; fill: var(--pink); filter: drop-shadow(3px 3px 0 #000); }
+
+/* ---------- the vintage poster letters ---------- */
+
+.letter {
+  font-size: calc(var(--card) * 0.58);
+  line-height: 1;
 }
 
-input, button {
-  margin: 5px;
+/* A — wooden planks on purple */
+.tile-A { background: #4b3a78; }
+.tile-A .letter {
+  font-family: 'Alfa Slab One', serif;
+  color: transparent;
+  background: repeating-linear-gradient(90deg, #d39a52 0 6px, #b97a36 6px 8px, #e0ac64 8px 13px, #a86a2c 13px 14px);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(3px 3px 0 #2a1f45);
+}
+
+/* B — marquee bulbs on teal */
+.tile-B { background: #2c9c8f; }
+.tile-B .letter {
+  font-family: 'Alfa Slab One', serif;
+  color: transparent;
+  background: radial-gradient(circle, #fffbe0 30%, transparent 34%) 0 0 / 9px 9px, #c6d63c;
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(3px 3px 0 #13443f);
+}
+
+/* C — glossy red on dark teal with circle corners */
+.tile-C {
+  background:
+    repeating-radial-gradient(circle at 0 0, transparent 0 8px, rgba(255, 255, 255, 0.12) 8px 10px),
+    repeating-radial-gradient(circle at 100% 100%, transparent 0 8px, rgba(255, 255, 255, 0.12) 8px 10px),
+    #1f4f56;
+}
+.tile-C .letter {
+  font-family: 'Bungee', sans-serif;
+  color: #ec4130;
+  text-shadow: -2px -2px 0 #ff9a8a, 3px 3px 0 #6e130b;
+}
+
+/* D — shaded 3D outline on slate */
+.tile-D { background: #355f6b; }
+.tile-D .letter { font-family: 'Bungee Shade', sans-serif; color: #f37b5d; }
+
+/* E — white block with blue sides on red */
+.tile-E { background: #d9362b; }
+.tile-E .letter {
+  font-family: 'Bungee', sans-serif;
+  color: #fff8ec;
+  text-shadow: 1px 1px 0 #3b6fb6, 2px 2px 0 #3b6fb6, 3px 3px 0 #3b6fb6, 4px 4px 0 #2b528a, 5px 5px 0 #2b528a;
+}
+
+/* F — red serif on black with gold stars */
+.tile-F {
+  background: #161414;
+  box-shadow: inset 0 0 0 4px #161414, inset 0 0 0 6px #e6d29a;
+}
+.tile-F::before,
+.tile-F::after {
+  content: '★';
+  position: absolute;
+  color: #e0b85a;
+  font-size: calc(var(--card) * 0.13);
+}
+.tile-F::before { top: 9%; left: 11%; }
+.tile-F::after { bottom: 9%; right: 11%; }
+.tile-F .letter { font-family: 'Abril Fatface', serif; color: #e5473b; text-shadow: 2px 2px 0 #f4ead0; }
+
+/* G — inline teal on sage */
+.tile-G { background: #a8c389; }
+.tile-G .letter { font-family: 'Bungee Inline', sans-serif; color: #1d7a74; text-shadow: 3px 3px 0 #f4ead0; }
+
+/* H — green checkerboard on orange */
+.tile-H { background: #ee6a2b; }
+.tile-H .letter {
+  font-family: 'Alfa Slab One', serif;
+  color: transparent;
+  background: conic-gradient(#1f6e4a 25%, #44b07a 0 50%, #1f6e4a 0 75%, #44b07a 0) 0 0 / 10px 10px;
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(3px 3px 0 #7a2e0c);
+}
+
+/* ---------- results ---------- */
+
+.results {
+  padding: 1.6rem 2.4rem;
+  background: var(--night);
+  border: 3px solid var(--pink);
+  box-shadow: 6px 6px 0 var(--yellow);
+}
+.results h2 { margin: 0 0 0.4rem; font-size: 2.2rem; }
+.results h2.success { color: var(--teal); }
+.results h2.failed { color: #ff4b3e; }
+.results h3 { margin: 0 0 0.8rem; }
+.results p { margin: 0.3rem 0; }
+
+.play-again {
+  margin-top: 1rem;
+  padding: 0.6em 1.4em;
+  font: inherit;
+  color: var(--night);
+  background: var(--yellow);
+  border: 0;
+  box-shadow: 4px 4px 0 var(--pink);
+  cursor: pointer;
+}
+.play-again:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--pink); }
+
+@media (max-width: 480px) {
+  .board { gap: 8px; padding: 10px; }
+  .hud-box { font-size: 0.8rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-inner { transition: none; }
 }

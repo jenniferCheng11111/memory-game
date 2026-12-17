@@ -37,7 +37,7 @@ describe("Memory Game", () => {
   //     }
   //   }
 
-  //   cy.contains("Success!", { timeout: 10000 }); // 增加超时时间
+  //   cy.contains("You Win!", { timeout: 10000 }); // 增加超时时间
   // });
 
   it("completes the game successfully", () => {
@@ -64,7 +64,7 @@ describe("Memory Game", () => {
 
           // 检查是否所有卡片都已匹配
           if (Object.keys(cardPairs).length === 0) {
-            cy.contains("Success!", { timeout: 10000 }); // 增加超时时间
+            cy.contains("You Win!", { timeout: 10000 }); // 增加超时时间
           }
         });
     }
@@ -73,7 +73,7 @@ describe("Memory Game", () => {
   it("fails when time runs out", () => {
     // 模拟等待超过 60 秒
     cy.wait(61000);
-    cy.contains("Failed", { timeout: 10000 }); // 检查是否显示失败消息
+    cy.contains("Game Over", { timeout: 10000 }); // 检查是否显示失败消息
   });
 
   // it("fails when clicks run out", () => {
@@ -83,7 +83,7 @@ describe("Memory Game", () => {
   //       cy.get('.card').eq(j).click();
   //     }
   //   }
-  //   cy.contains("Failed"); // 检查是否显示失败消息
+  //   cy.contains("Game Over"); // 检查是否显示失败消息
   // });
 
   // it('fails when clicks run out', () => {
@@ -94,14 +94,14 @@ describe("Memory Game", () => {
   //       // cy.wait(200); // 增加等待时间，确保页面有时间更新状态
   //     }
   //   }
-  //   cy.contains('Failed', { timeout: 10000 }); // 增加超时时间
+  //   cy.contains('Game Over', { timeout: 10000 }); // 增加超时时间
   // });
 
   // it('fails when clicks run out', () => {
   //   // 模拟用尽所有点击次数
   //   for (let i = 0; i < 30; i++) {
   //     if (i >= 29) {
-  //       cy.contains('Failed', { timeout: 10000 }); // 检查是否显示失败消息
+  //       cy.contains('Game Over', { timeout: 10000 }); // 检查是否显示失败消息
   //       break;
   //     }
   //     for (let j = 0; j < 16; j++) {

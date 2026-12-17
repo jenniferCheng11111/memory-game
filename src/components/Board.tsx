@@ -1,92 +1,98 @@
-import React, { useState, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Card from './Card';
 
-const Board = ({ setGameStatus, handleGameEnd }) => {
-  const [cards, setCards] = useState([]);
-  const [flippedCards, setFlippedCards] = useState([]);
-  const [matchedCards, setMatchedCards] = useState([]);
-  const [flips, setFlips] = useState(0);
-  const [timeLeft, setTimeLeft] = useState(60); // 60 seconds timer
-  const [clicksLeft, setClicksLeft] = useState(30); // 30 clicks limit
+const PAIRS = 8; // letters A–H, two of each
+const TIME_LIMIT = 60; // seconds
+const CLICK_LIMIT = 30;
 
+export type Result = {
+  status: 'success' | 'failed';
+  reason?: 'time' | 'clicks'; // why a lost game ended
+  time: number;
+  clicks: number;
+};
+
+type CardData = { id: string; letter: string };
+
+// Fair shuffle (Fisher–Yates).
+function shuffle<T>(list: T[]): T[] {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function newDeck(): CardData[] {
+  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.slice(0, PAIRS).split('');
+  return shuffle(letters.flatMap((letter) => [{ id: letter + '1', letter }, { id: letter + '2', letter }]));
+}
+
+const Board = ({ onEnd }: { onEnd: (result: Result) => void }) => {
+  const [cards] = useState(newDeck);
+  const [flipped, setFlipped] = useState<string[]>([]);
+  const [matched, setMatched] = useState<string[]>([]);
+  const [timeLeft, setTimeLeft] = useState(TIME_LIMIT);
+  const [clicksLeft, setClicksLeft] = useState(CLICK_LIMIT);
+  const ended = useRef(false);
+
+  // Countdown, one tick per second.
   useEffect(() => {
-    const initialCards = generateCards(8); // 生成8對卡片
-    setCards(initialCards);
-
-    // Set up the timer
-    const timer = setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev > 0) {
-          return prev - 1;
-        } else {
-          clearInterval(timer);
-          setGameStatus('failed');
-          handleGameEnd('failed', 60 - timeLeft, flips);
-          return 0;
-        }
-      });
-    }, 1000);
-
+    const timer = setInterval(() => setTimeLeft((t) => Math.max(0, t - 1)), 1000);
     return () => clearInterval(timer);
-  }, [setGameStatus, handleGameEnd]);
+  }, []);
 
+  // Win or lose.
   useEffect(() => {
-    if (matchedCards.length === cards.length && cards.length > 0) {
-      setGameStatus('success');
-      handleGameEnd('success', 60 - timeLeft, flips);
+    if (ended.current) return;
+    let result: Pick<Result, 'status' | 'reason'> | null = null;
+    if (matched.length === cards.length) result = { status: 'success' };
+    else if (timeLeft === 0) result = { status: 'failed', reason: 'time' };
+    else if (clicksLeft === 0 && flipped.length === 0) result = { status: 'failed', reason: 'clicks' }; // last pair settled
+    if (result) {
+      ended.current = true;
+      onEnd({ ...result, time: TIME_LIMIT - timeLeft, clicks: CLICK_LIMIT - clicksLeft });
     }
-  }, [matchedCards, cards.length, flips, setGameStatus, handleGameEnd]);
+  }, [matched, flipped, timeLeft, clicksLeft, cards.length, onEnd]);
 
-  const generateCards = (pairCount) => {
-    const contents = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').slice(0, pairCount);
-    const cards = [];
-    contents.forEach((content) => {
-      cards.push({ id: content + '1', content, flipped: false });
-      cards.push({ id: content + '2', content, flipped: false });
-    });
-    return shuffleArray(cards);
-  };
+  const handleClick = (card: CardData) => {
+    if (ended.current || clicksLeft === 0 || flipped.length === 2) return;
+    if (flipped.includes(card.id) || matched.includes(card.id)) return;
 
-  const shuffleArray = (array) => array.sort(() => Math.random() - 0.5);
+    setClicksLeft((c) => c - 1);
+    const next = [...flipped, card.id];
+    setFlipped(next);
 
-  const handleCardClick = (id) => {
-    if (flippedCards.length === 2 || flippedCards.includes(id) || clicksLeft === 0) return;
-
-    setClicksLeft(clicksLeft - 1);
-    if (clicksLeft - 1 === 0) {
-      setGameStatus('failed');
-      handleGameEnd('failed', 60 - timeLeft, flips);
-    }
-
-    const newFlippedCards = [...flippedCards, id];
-    setFlippedCards(newFlippedCards);
-    setFlips(flips + 1);
-
-    if (newFlippedCards.length === 2) {
-      const [first, second] = newFlippedCards;
-      if (cards.find(card => card.id === first).content === cards.find(card => card.id === second).content) {
-        setMatchedCards([...matchedCards, first, second]);
-        setFlippedCards([]);
+    if (next.length === 2) {
+      const [a, b] = next.map((id) => cards.find((c) => c.id === id)!);
+      if (a.letter === b.letter) {
+        setMatched((m) => [...m, a.id, b.id]);
+        setFlipped([]);
       } else {
-        setTimeout(() => {
-          setFlippedCards([]);
-        }, 1000);
+        setTimeout(() => setFlipped([]), 1000); // show the mismatch for a second
       }
     }
   };
 
   return (
-    <div>
-      <p>Time Left: {timeLeft}s</p>
-      <p>Clicks Left: {clicksLeft}</p>
+    <div className="game">
+      <div className="hud">
+        <p className="hud-box">
+          Time Left: <strong>{timeLeft}s</strong>
+        </p>
+        <p className="hud-box">
+          Clicks Left: <strong>{clicksLeft}</strong>
+        </p>
+      </div>
       <div className="board">
         {cards.map((card) => (
           <Card
             key={card.id}
-            id={card.id}
-            content={card.content}
-            flipped={flippedCards.includes(card.id) || matchedCards.includes(card.id)}
-            onClick={() => handleCardClick(card.id)}
+            letter={card.letter}
+            flipped={flipped.includes(card.id) || matched.includes(card.id)}
+            matched={matched.includes(card.id)}
+            onClick={() => handleClick(card)}
           />
         ))}
       </div>
